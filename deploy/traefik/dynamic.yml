@@ -1,0 +1,9 @@
+# Browsers opening the shop by IP address often send no SNI.
+# Without this, Traefik answers those connections with its own self-signed certificate.
+tls:
+  stores:
+    default:
+      defaultGeneratedCert:
+        resolver: letsencrypt
+        domain:
+          main: "102.202.208.58"

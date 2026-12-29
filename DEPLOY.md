@@ -55,7 +55,7 @@ In the GitHub repository, open Settings → Secrets and variables → Actions, a
 - `SERVER_USER` = `build-store-admin`
 - `SERVER_SSH_KEY` = the private deploy key that can sign in as `build-store-admin`
 
-After those secrets exist, every push to `main` redeploys the shop.
+After those secrets exist, every push to `main` redeploys the shop. The workflow signs in over SSH and runs `bash /opt/building-store/deploy/deploy.sh`.
 
 Manual redeploy on the server:
 
@@ -75,9 +75,36 @@ docker compose logs -f frontend
 
 ## Certificates
 
-Traefik listens on ports 80 and 443. Port 80 answers the Let's Encrypt challenge and then redirects to HTTPS. Because the shop is opened by IP address, Traefik requests a Let's Encrypt short-lived IP certificate and renews it automatically.
+Traefik listens on ports 80 and 443. Port 80 answers the Let's Encrypt challenge and then redirects to HTTPS. Because the shop is opened by IP address, Traefik requests a Let's Encrypt short-lived IP certificate and renews it automatically. That same certificate is also the default certificate, because a browser opening an IP address often sends no server name.
 
-The cloud firewall must allow inbound TCP 80 and 443, plus SSH on 22 and 222.
+## Firewall and ports
+
+`deploy/setup-server.sh` already opens the ports on the server firewall:
+
+```bash
+sudo ufw allow 22/tcp
+sudo ufw allow 222/tcp
+sudo ufw allow 80/tcp
+sudo ufw allow 443/tcp
+sudo ufw allow 60124/udp
+sudo ufw status
+```
+
+TCP 80 and 443 are the shop. TCP 22 and 222 are SSH. UDP 60124 is the Strettch Cloud web console. On this host, Strettch Cloud has no separate cloud firewall: opening the ports with `ufw` is enough.
+
+## Sudo for build-store-admin
+
+`build-store-admin` is already in the `sudo` group. `sudo` asks for that user's password.
+
+To let that account run administrative commands without a password, sign in as root and run:
+
+```bash
+echo 'build-store-admin ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/build-store-admin
+chmod 440 /etc/sudoers.d/build-store-admin
+visudo -cf /etc/sudoers.d/build-store-admin
+```
+
+GitHub deploys do not need sudo. They sign in as `build-store-admin` and use Docker.
 
 ## Data
 

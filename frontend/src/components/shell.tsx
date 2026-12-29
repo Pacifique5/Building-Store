@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, Boxes, Package, ShoppingCart, Store } from "lucide-react";
+import { BarChart3, Boxes, LogOut, Package, ShoppingCart, Store } from "lucide-react";
 import type { ReactNode } from "react";
 
 const links = [
@@ -19,14 +19,26 @@ export function Shell({ children }: { children: ReactNode }) {
     <div className="min-h-screen bg-[#f6f1e7] text-[#1c1917]">
       <header className="border-b border-[#0e241c] bg-[#143028] text-[#f8f4ec]">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-4 sm:px-6">
-          <div className="flex items-center gap-3">
-            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#c4531a] text-white">
-              <Store size={22} />
-            </span>
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#f0c7a6]">Murakaza Neza</p>
-              <p className="text-2xl font-semibold tracking-tight">Building Store</p>
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#c4531a] text-white">
+                <Store size={22} />
+              </span>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#f0c7a6]">Murakaza Neza</p>
+                <p className="text-2xl font-semibold tracking-tight">Building Store</p>
+              </div>
             </div>
+            <button
+              type="button"
+              className="inline-flex h-11 items-center gap-2 rounded-xl border border-[#2c5648] px-3 text-sm font-semibold text-[#f8f4ec] hover:bg-[#1d3d32]"
+              onClick={async () => {
+                await fetch("/api/logout", { method: "POST" });
+                window.location.href = "/login";
+              }}
+            >
+              <LogOut size={16} /> Sign out
+            </button>
           </div>
           <nav className="grid grid-cols-2 gap-2 lg:grid-cols-4">
             {links.map((link) => {

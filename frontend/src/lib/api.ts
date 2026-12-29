@@ -1,18 +1,35 @@
 import type { DashboardMetrics, Product, Purchase, Sale, StoreData } from "./types";
 
 export function apiBase() {
-  return process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
+  return process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
+}
+
+async function authHeaders(): Promise<Record<string, string>> {
+  if (typeof window !== "undefined") return {};
+  const { cookies } = await import("next/headers");
+  const token = (await cookies()).get("store_session")?.value;
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
+function requestUrl(path: string) {
+  if (typeof window !== "undefined") return `/api/store${path}`;
+  return `${apiBase()}${path}`;
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${apiBase()}${path}`, {
+  const response = await fetch(requestUrl(path), {
     ...init,
     headers: {
       "Content-Type": "application/json",
+      ...(await authHeaders()),
       ...(init?.headers ?? {}),
     },
     cache: "no-store",
   });
+
+  if (response.status === 401 && typeof window !== "undefined") {
+    window.location.href = "/login";
+  }
 
   if (!response.ok) {
     throw new Error(await readError(response));
@@ -47,6 +64,10 @@ export async function fetchStoreData(): Promise<StoreData> {
     return { dashboard, products, sales, purchases, error: null };
   } catch (error) {
     const message = error instanceof Error ? error.message : "Could not reach the API";
+    if (typeof window === "undefined" && message === "Sign in to open the shop") {
+      const { redirect } = await import("next/navigation");
+      redirect("/login");
+    }
     return {
       dashboard: null,
       products: [],

@@ -24,19 +24,10 @@ npm install
 npm run dev
 ```
 
-The shop is at http://localhost:3000 and the API is at http://localhost:3001.
+The shop is at http://localhost:3000 and the API is at http://localhost:3001. Opening the shop asks for the username and password in `backend/.env` (`AUTH_USERNAME` and `AUTH_PASSWORD`).
 
 Do not commit `.env` or `.env.local`. Use the example files.
 
 ## Deploy
 
-1. Create a hosted Postgres database and copy its connection string.
-2. Deploy `backend` as a web service.
-   - Build: `npm install && npm run build && npx prisma migrate deploy`
-   - Start: `npm run start:prod`
-   - `DATABASE_URL` = hosted Postgres URL
-   - `PORT` = `3001`
-   - `FRONTEND_URL` = the frontend URL
-3. Deploy `frontend`.
-   - `NEXT_PUBLIC_API_URL` = the backend URL
-4. Set `FRONTEND_URL` on the backend to that same frontend URL so the browser can call the API.
+The server deployment uses Docker, Traefik, and GitHub. The steps and commands are in `DEPLOY.md`.

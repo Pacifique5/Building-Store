@@ -10,7 +10,7 @@ import { ApiError, Empty, mutedText, Notice, PageIntro, Panel, panelTitle, prima
 import { useStore } from "./use-store";
 
 export function StockSection({ initial }: { initial: StoreData }) {
-  const { data, notice, refresh } = useStore(initial);
+  const { data, notice, refresh } = useStore(initial, { dashboard: true, products: true, purchases: true });
   const [open, setOpen] = useState(false);
   const [productId, setProductId] = useState<string | undefined>();
   const [removingId, setRemovingId] = useState<string | null>(null);

@@ -10,7 +10,7 @@ import { ApiError, Empty, lossText, mutedText, Notice, PageIntro, Panel, panelTi
 import { useStore } from "./use-store";
 
 export function SalesSection({ initial }: { initial: StoreData }) {
-  const { data, notice, refresh } = useStore(initial);
+  const { data, notice, refresh } = useStore(initial, { products: true, sales: true });
   const [open, setOpen] = useState(false);
   const [removingId, setRemovingId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);

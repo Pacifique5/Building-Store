@@ -6,7 +6,7 @@ import { ApiError, Empty, lossText, mutedText, PageIntro, Panel, panelTitle, pro
 import { useStore } from "./use-store";
 
 export function AnalysisSection({ initial }: { initial: StoreData }) {
-  const { data, refresh } = useStore(initial);
+  const { data, refresh } = useStore(initial, { dashboard: true });
   const dashboard = data.dashboard;
   const todayProfit = dashboard?.todayProfit ?? 0;
 

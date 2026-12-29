@@ -53,13 +53,27 @@ async function readError(response: Response) {
   return "Request failed";
 }
 
-export async function fetchStoreData(): Promise<StoreData> {
+export type StoreParts = {
+  dashboard?: boolean;
+  products?: boolean;
+  sales?: boolean;
+  purchases?: boolean;
+};
+
+const allStoreParts: Required<StoreParts> = {
+  dashboard: true,
+  products: true,
+  sales: true,
+  purchases: true,
+};
+
+export async function fetchStoreData(parts: StoreParts = allStoreParts): Promise<StoreData> {
   try {
     const [dashboard, products, sales, purchases] = await Promise.all([
-      request<DashboardMetrics>("/analytics/dashboard"),
-      request<Product[]>("/products"),
-      request<Sale[]>("/sales"),
-      request<Purchase[]>("/purchases"),
+      parts.dashboard ? request<DashboardMetrics>("/analytics/dashboard") : Promise.resolve(null),
+      parts.products ? request<Product[]>("/products") : Promise.resolve([]),
+      parts.sales ? request<Sale[]>("/sales") : Promise.resolve([]),
+      parts.purchases ? request<Purchase[]>("/purchases") : Promise.resolve([]),
     ]);
     return { dashboard, products, sales, purchases, error: null };
   } catch (error) {

@@ -15,7 +15,7 @@ const levelClass = {
 };
 
 export function ProductsSection({ initial }: { initial: StoreData }) {
-  const { data, notice, refresh } = useStore(initial);
+  const { data, notice, refresh } = useStore(initial, { products: true });
   const [query, setQuery] = useState("");
   const [editing, setEditing] = useState<Product | null>(null);
   const [open, setOpen] = useState(false);
